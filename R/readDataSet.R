@@ -36,5 +36,5 @@
 #' @export
 readDataSet <- function(handle) {
     stopifnot("dataset" %in% attr(handle, "type"))
-    h5_read_dataset(handle)
+    h5_read_dataset(handle, test_read_full = FALSE, mock_chunk_size = 10000L)
 }

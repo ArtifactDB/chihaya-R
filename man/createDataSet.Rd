@@ -4,7 +4,7 @@
 \alias{createDataSet}
 \title{Create a HDF5 DataSet}
 \usage{
-createDataSet(handle, name, type, dims, compress = 6, chunkdims = NULL)
+createDataSet(handle, name, type, dims, compress = 6, chunk.dims = NULL)
 }
 \arguments{
 \item{handle}{External pointer to a HDF5 Group.}
@@ -21,7 +21,7 @@ An empty vector or \code{NULL} indicates that the new attribute is a scalar.}
 Larger values increase compression efficiency at the cost of extra compute.
 If set to zero, no compression is performed.}
 
-\item{chunkdims}{Numeric vector of chunk dimension extents.
+\item{chunk.dims}{Numeric vector of chunk dimension extents.
 This should be of the same length as \code{dims}.
 Ignored if \code{compress = 0} or any entry of \code{dims} is zero.}
 }

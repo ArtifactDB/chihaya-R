@@ -26,4 +26,14 @@ inline H5::Attribute& extract_attribute(Rcpp::RObject ptr) {
 template<typename Input_>
 using I = std::remove_cv_t<std::remove_reference_t<Input_> >;
 
+template<typename Integer_>
+inline Integer_ dimprod(const std::vector<hsize_t>& dims) {
+    Integer_ len = 1; 
+    for (const auto dd : dims) {
+        len = sanisizer::product<Integer_>(len, dd);
+    }
+    return len;
+}
+
+
 #endif

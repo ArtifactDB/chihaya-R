@@ -4,6 +4,7 @@
 #include "utils.h"
 #include "VlenReclaimer.h"
 #include "cast_to_double.h"
+#include "extract_dimensions.h"
 
 #include <cstddef>
 #include <algorithm>
@@ -25,13 +26,8 @@ Rcpp::List h5_read_attribute(Rcpp::RObject aptr) {
     auto aclass = atype.getClass();
 
     Rcpp::List output;
-    R_xlen_t len = 1; // defaults to length 1 if scalar, i.e., ndims == 0.
-    Rcpp::IntegerVector outdims(ndims);
-    for (I<decltype(ndims)> d = 0; d < ndims; ++d) {
-        len = sanisizer::product<R_xlen_t>(len, dims[d]);
-        outdims[d] = sanisizer::cast<int>(dims[d]);
-    }
-    output["dims"] = outdims;
+    output["dims"] = report_dimensions(dims);
+    const auto len = dimprod<R_xlen_t>(dims); // defaults to length 1 if scalar, i.e., ndims == 0.
 
     if (aclass == H5T_INTEGER) {
         auto itype = ahandle.getIntType(); 

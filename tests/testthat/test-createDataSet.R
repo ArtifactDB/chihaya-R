@@ -1,5 +1,21 @@
 # library(testthat); library(chihaya); source("test-createDataSet.R")
 
+writeDataSetFull <- function(handle, value) {
+    chihaya:::h5_write_dataset(handle, value, test_write_full = TRUE, mock_chunk_size = 0)
+}
+
+readDataSetFull <- function(handle) {
+    chihaya:::h5_read_dataset(handle, test_read_full = TRUE, mock_chunk_size = 0)
+}
+
+writeDataSetContig <- function(handle, value, mock.size) {
+    chihaya:::h5_write_dataset(handle, value, test_write_full = FALSE, mock_chunk_size = mock.size)
+}
+
+readDataSetContig <- function(handle, mock.size) {
+    chihaya:::h5_read_dataset(handle, test_read_full = FALSE, mock_chunk_size = mock.size)
+}
+
 configs <- list(
     # Scalar.
     list(compress = TRUE, dims = integer(0)),
@@ -108,6 +124,23 @@ test_that("datasets work correctly for large integers", {
             reloaded2 <- readDataSet(dhandle2)
             expect_identical(reloaded, reloaded2)
             closeDataSet(dhandle2)
+
+            if (compress) {
+                # Cross-check the chunked reader by reading it all at once.
+                dhandle2 <- openDataSet(fhandle, dname)
+                reloaded2 <- readDataSetFull(dhandle2)
+                expect_identical(reloaded, reloaded2)
+                closeDataSet(dhandle2)
+
+            } else {
+                # Check different mock chunk sizes for contiguous datasets.
+                dhandle2 <- openDataSet(fhandle, dname)
+                for (mock in c(50, 500, 5000)) {
+                    reloaded2 <- readDataSetContig(dhandle2, mock.size = mock)
+                    expect_identical(reloaded, reloaded2)
+                }
+                closeDataSet(dhandle2)
+            }
         }
     }
 
@@ -194,6 +227,52 @@ test_that("datasets work correctly for strings", {
             reloaded2 <- readDataSet(dhandle2)
             expect_identical(reloaded, reloaded2)
             closeDataSet(dhandle2)
+
+            if (compress) {
+                # Cross-check the chunked reader by reading it all at once.
+                dhandle2 <- openDataSet(fhandle, dname)
+                reloaded2 <- readDataSetFull(dhandle2)
+                expect_identical(reloaded, reloaded2)
+                closeDataSet(dhandle2)
+
+                # Cross-check the chunked writer as well.
+                alt.dname <- paste0(dname, "_alt")
+                alt.dhandle <- createDataSet(
+                    fhandle,
+                    alt.dname,
+                    type = createStringType(strlen, "UTF-8"),
+                    dims = dims,
+                    chunk.dims = chunkdims
+                )
+                writeDataSetFull(alt.dhandle, payload)
+                reloaded2 <- readDataSet(alt.dhandle) # check that the chunked reader is consistent with the full writer.
+                expect_identical(reloaded, reloaded2)
+                closeDataSet(alt.dhandle)
+
+            } else {
+                # Check different mock chunk sizes for reading contiguous datasets.
+                dhandle2 <- openDataSet(fhandle, dname)
+                for (mock in c(50, 500, 5000)) {
+                    reloaded2 <- readDataSetContig(dhandle2, mock.size = mock)
+                    expect_identical(reloaded, reloaded2)
+                }
+
+                # Check different mock chunk sizes for writing contiguous datasets.
+                for (mock in c(50, 500, 5000)) {
+                    alt.dname <- paste0(dname, "_alt_", mock)
+                    alt.dhandle <- createDataSet(
+                        fhandle,
+                        alt.dname,
+                        type = createStringType(strlen, "UTF-8"),
+                        dims = dims,
+                        compress = 0
+                    )
+                    writeDataSetContig(alt.dhandle, payload, mock.size = mock)
+                    reloaded2 <- readDataSetFull(alt.dhandle) # check that the full reader is consistent with the mock-chunked contiguous writer.
+                    expect_identical(reloaded, reloaded2)
+                    closeDataSet(alt.dhandle)
+                }
+            }
         }
     }
 
@@ -306,7 +385,7 @@ test_that("writeDataSet truncates fixed-length strings", {
     closeGroup(fhandle)
 })
 
-test_that("readDataSet error on too-large integers", {
+test_that("readDataSet errors on too-large integers", {
     tmp <- tempfile(fileext = ".h5")
     fhandle <- createFile(tmp)
 
@@ -326,4 +405,3 @@ test_that("readDataSet error on too-large integers", {
 
     closeGroup(fhandle)
 })
-

@@ -11,40 +11,30 @@
 
 #include "utils.h"
 
-inline std::vector<hsize_t> extract_chunk_dims(const H5::DSetCreatPropList& dcpl, const std::vector<hsize_t>& dims) {
+inline std::vector<hsize_t> extract_chunk_dims(const H5::DSetCreatPropList& dcpl, const std::vector<hsize_t>& dims, const hsize_t mock_chunk_size) {
     const auto ndims = dims.size();
+    assert(ndims > 0);
     auto chunkdims = sanisizer::create<std::vector<hsize_t> >(ndims, 1);
-
     if (dcpl.getLayout() == H5D_CHUNKED) {
         dcpl.getChunk(ndims, chunkdims.data());
     } else {
-        hsize_t remaining = 10000;
-        auto d = ndims - 1; 
+        hsize_t remaining = mock_chunk_size;
+        auto d = ndims - 1;
         while (true) {
             if (remaining <= dims[d]) {
                 chunkdims[d] = remaining;
                 break;
             }
             chunkdims[d] = dims[d];
-            if (dims[d]) {
-                remaining /= dims[d];
-            }
+            assert(dims[d] > 0);
+            remaining /= dims[d];
             if (d == 0) {
                 break;
             }
             --d;
         }
     }
-
     return chunkdims;
-}
-
-inline hsize_t get_chunk_length(const std::vector<hsize_t>& chunkdims) {
-    hsize_t chunklen = 1; 
-    for (const auto cd : chunkdims) {
-        chunklen = sanisizer::product<hsize_t>(chunklen, cd);
-    }
-    return chunklen;
 }
 
 template<typename PreOuterLoop_, typename InnerLoop_, typename PostOuterLoop_>

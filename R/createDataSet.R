@@ -35,9 +35,7 @@ createDataSet <- function(handle, name, type, dims, compress = 6, chunk.dims = N
     stopifnot("group" %in% attr(handle, "type"))
 
     if (is.null(chunk.dims) && length(dims)) {
-        # Default to ~10000 elements in each chunk.
-        scale <- (10000 / prod(dims)) ^ (1 / length(dims))
-        chunk.dims <- ceiling(dims * scale)
+        chunk.dims <- default_chunk_dims(dims)
     }
 
     ptr <- h5_create_dataset(
@@ -52,4 +50,10 @@ createDataSet <- function(handle, name, type, dims, compress = 6, chunk.dims = N
 
     attr(ptr, "type") <- "dataset"
     ptr
+}
+
+# Default to ~10000 elements in each chunk.
+default_chunk_dims <- function(dims, chunk.size = 10000) {
+    scale <- (10000 / prod(dims)) ^ (1 / length(dims))
+    ceiling(dims * scale)
 }

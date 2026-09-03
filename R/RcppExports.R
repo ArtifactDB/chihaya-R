@@ -45,6 +45,14 @@ h5_list_children <- function(gptr) {
     .Call('_chihaya_h5_list_children', PACKAGE = 'chihaya', gptr)
 }
 
+test_mock_chunk_dims <- function(raw_dims, mock_chunk_size) {
+    .Call('_chihaya_test_mock_chunk_dims', PACKAGE = 'chihaya', raw_dims, mock_chunk_size)
+}
+
+test_report_dims <- function(raw_dims) {
+    .Call('_chihaya_test_report_dims', PACKAGE = 'chihaya', raw_dims)
+}
+
 h5_open_group_attribute <- function(gptr, aname) {
     .Call('_chihaya_h5_open_group_attribute', PACKAGE = 'chihaya', gptr, aname)
 }
@@ -81,15 +89,15 @@ h5_read_attribute <- function(aptr) {
     .Call('_chihaya_h5_read_attribute', PACKAGE = 'chihaya', aptr)
 }
 
-h5_read_dataset <- function(dptr) {
-    .Call('_chihaya_h5_read_dataset', PACKAGE = 'chihaya', dptr)
+h5_read_dataset <- function(dptr, test_read_full, mock_chunk_size) {
+    .Call('_chihaya_h5_read_dataset', PACKAGE = 'chihaya', dptr, test_read_full, mock_chunk_size)
 }
 
 h5_write_attribute <- function(aptr, vec) {
     .Call('_chihaya_h5_write_attribute', PACKAGE = 'chihaya', aptr, vec)
 }
 
-h5_write_dataset <- function(dptr, vec) {
-    .Call('_chihaya_h5_write_dataset', PACKAGE = 'chihaya', dptr, vec)
+h5_write_dataset <- function(dptr, vec, test_write_full, mock_chunk_size) {
+    .Call('_chihaya_h5_write_dataset', PACKAGE = 'chihaya', dptr, vec, test_write_full, mock_chunk_size)
 }
 

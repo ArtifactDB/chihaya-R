@@ -25,5 +25,5 @@
 #' @export
 writeDataSet <- function(handle, value) {
     stopifnot("dataset" %in% attr(handle, "type"))
-    h5_write_dataset(handle, value)
+    h5_write_dataset(handle, value, test_write_full = FALSE, mock_chunk_size = 10000L)
 }

@@ -6,6 +6,8 @@
 
 #include "sanisizer/sanisizer.hpp"
 
+#include "utils.h"
+
 #include <vector>
 
 inline std::vector<hsize_t> extract_dimensions(Rcpp::RObject dim) {
@@ -36,6 +38,34 @@ inline std::vector<hsize_t> extract_dimensions(Rcpp::RObject dim) {
     }
 
     return output;
+}
+
+inline Rcpp::RObject report_dimensions(const std::vector<hsize_t>& dim) {
+    bool is_okay = true;
+    for (const auto dd : dim) {
+        try {
+            sanisizer::can_cast<int>(dd);
+        } catch (std::overflow_error&) {
+            is_okay = false;
+            break;
+        }
+    }
+
+    const auto ndim = dim.size();
+    if (is_okay) {
+        auto output = sanisizer::create<Rcpp::IntegerVector>(ndim);
+        for (I<decltype(ndim)> d = 0; d < ndim; ++d) {
+            output[d] = dim[d];
+        }
+        return output;
+
+    } else {
+        auto output = sanisizer::create<Rcpp::NumericVector>(ndim);
+        for (I<decltype(ndim)> d = 0; d < ndim; ++d) {
+            output[d] = sanisizer::to_float<double>(dim[d]);
+        }
+        return output;
+    }
 }
 
 #endif

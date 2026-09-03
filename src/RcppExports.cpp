@@ -137,6 +137,27 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// test_mock_chunk_dims
+SEXP test_mock_chunk_dims(Rcpp::RObject raw_dims, int mock_chunk_size);
+RcppExport SEXP _chihaya_test_mock_chunk_dims(SEXP raw_dimsSEXP, SEXP mock_chunk_sizeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type raw_dims(raw_dimsSEXP);
+    Rcpp::traits::input_parameter< int >::type mock_chunk_size(mock_chunk_sizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(test_mock_chunk_dims(raw_dims, mock_chunk_size));
+    return rcpp_result_gen;
+END_RCPP
+}
+// test_report_dims
+SEXP test_report_dims(Rcpp::RObject raw_dims);
+RcppExport SEXP _chihaya_test_report_dims(SEXP raw_dimsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type raw_dims(raw_dimsSEXP);
+    rcpp_result_gen = Rcpp::wrap(test_report_dims(raw_dims));
+    return rcpp_result_gen;
+END_RCPP
+}
 // h5_open_group_attribute
 SEXP h5_open_group_attribute(Rcpp::RObject gptr, std::string aname);
 RcppExport SEXP _chihaya_h5_open_group_attribute(SEXP gptrSEXP, SEXP anameSEXP) {
@@ -233,12 +254,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // h5_read_dataset
-Rcpp::List h5_read_dataset(Rcpp::RObject dptr);
-RcppExport SEXP _chihaya_h5_read_dataset(SEXP dptrSEXP) {
+Rcpp::List h5_read_dataset(Rcpp::RObject dptr, bool test_read_full, int mock_chunk_size);
+RcppExport SEXP _chihaya_h5_read_dataset(SEXP dptrSEXP, SEXP test_read_fullSEXP, SEXP mock_chunk_sizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< Rcpp::RObject >::type dptr(dptrSEXP);
-    rcpp_result_gen = Rcpp::wrap(h5_read_dataset(dptr));
+    Rcpp::traits::input_parameter< bool >::type test_read_full(test_read_fullSEXP);
+    Rcpp::traits::input_parameter< int >::type mock_chunk_size(mock_chunk_sizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(h5_read_dataset(dptr, test_read_full, mock_chunk_size));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -254,13 +277,15 @@ BEGIN_RCPP
 END_RCPP
 }
 // h5_write_dataset
-SEXP h5_write_dataset(Rcpp::RObject dptr, Rcpp::RObject vec);
-RcppExport SEXP _chihaya_h5_write_dataset(SEXP dptrSEXP, SEXP vecSEXP) {
+SEXP h5_write_dataset(Rcpp::RObject dptr, Rcpp::RObject vec, bool test_write_full, int mock_chunk_size);
+RcppExport SEXP _chihaya_h5_write_dataset(SEXP dptrSEXP, SEXP vecSEXP, SEXP test_write_fullSEXP, SEXP mock_chunk_sizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< Rcpp::RObject >::type dptr(dptrSEXP);
     Rcpp::traits::input_parameter< Rcpp::RObject >::type vec(vecSEXP);
-    rcpp_result_gen = Rcpp::wrap(h5_write_dataset(dptr, vec));
+    Rcpp::traits::input_parameter< bool >::type test_write_full(test_write_fullSEXP);
+    Rcpp::traits::input_parameter< int >::type mock_chunk_size(mock_chunk_sizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(h5_write_dataset(dptr, vec, test_write_full, mock_chunk_size));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -277,6 +302,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_chihaya_h5_list_group_attributes", (DL_FUNC) &_chihaya_h5_list_group_attributes, 1},
     {"_chihaya_h5_list_dataset_attributes", (DL_FUNC) &_chihaya_h5_list_dataset_attributes, 1},
     {"_chihaya_h5_list_children", (DL_FUNC) &_chihaya_h5_list_children, 1},
+    {"_chihaya_test_mock_chunk_dims", (DL_FUNC) &_chihaya_test_mock_chunk_dims, 2},
+    {"_chihaya_test_report_dims", (DL_FUNC) &_chihaya_test_report_dims, 1},
     {"_chihaya_h5_open_group_attribute", (DL_FUNC) &_chihaya_h5_open_group_attribute, 2},
     {"_chihaya_h5_open_dataset_attribute", (DL_FUNC) &_chihaya_h5_open_dataset_attribute, 2},
     {"_chihaya_h5_close_attribute", (DL_FUNC) &_chihaya_h5_close_attribute, 1},
@@ -286,9 +313,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_chihaya_h5_open_group", (DL_FUNC) &_chihaya_h5_open_group, 2},
     {"_chihaya_h5_close_group", (DL_FUNC) &_chihaya_h5_close_group, 1},
     {"_chihaya_h5_read_attribute", (DL_FUNC) &_chihaya_h5_read_attribute, 1},
-    {"_chihaya_h5_read_dataset", (DL_FUNC) &_chihaya_h5_read_dataset, 1},
+    {"_chihaya_h5_read_dataset", (DL_FUNC) &_chihaya_h5_read_dataset, 3},
     {"_chihaya_h5_write_attribute", (DL_FUNC) &_chihaya_h5_write_attribute, 2},
-    {"_chihaya_h5_write_dataset", (DL_FUNC) &_chihaya_h5_write_dataset, 2},
+    {"_chihaya_h5_write_dataset", (DL_FUNC) &_chihaya_h5_write_dataset, 4},
     {NULL, NULL, 0}
 };
 
